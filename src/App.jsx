@@ -1,12 +1,14 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import "./App.css";
 
 function App() {
   const [length, setLength] = useState(8);
   const [numAllow, setNumAllow] = useState(false);
   const [charAllow, setCharAllow] = useState(false);
-
   const [password, setPassword] = useState("");
+
+  const [copied, setCopied] = useState(false)
+  const passwordRef = useRef(null)
 
   const passwordGenerator = useCallback(() => {
     let pass = "";
@@ -20,6 +22,13 @@ function App() {
     setPassword(pass)
   }, [setPassword, length, numAllow, charAllow]);
 
+  const copyPassword = useCallback(()=> {
+    setCopied(true)
+    passwordRef.current?.select()
+    navigator.clipboard.writeText(password)
+  }, [password])
+  
+  useEffect(()=>{setCopied(false)}, [password])
   useEffect(()=>{passwordGenerator()},[length, numAllow, charAllow])
 
   return (
@@ -29,12 +38,13 @@ function App() {
         <div className="flex rounded-lg overflow-hidden mb-4">
           <input
             type="text"
+            ref={passwordRef}
             value={password}
             placeholder="Password"
             className="bg-white text-black w-full  py-1 px-3 outline-none "
             readOnly
           />
-          <button className="bg-blue-700 text-white px-3 py-0.5 shrink-0">Copy</button>
+          <button className="bg-blue-700 text-white px-3 py-0.5 shrink-0" onClick={copyPassword}>{copied ? "Copied!" : "Copy Password"}</button>
         </div>
         <div>
           <input
@@ -65,7 +75,6 @@ function App() {
           onChange={()=> {
             setCharAllow(prev => !prev )
           }}
-          
           
           />
           <label>Characters</label>
